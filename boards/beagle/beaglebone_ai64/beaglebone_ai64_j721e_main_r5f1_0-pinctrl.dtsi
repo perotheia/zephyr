@@ -132,4 +132,15 @@
 		pinmux = <K3_PINMUX(0x004, PIN_INPUT | AI64_VGPIO_GPIO2, MUX_MODE_7)>,	/* P9_11 left INT1 */
 			 <K3_PINMUX(0x008, PIN_INPUT | AI64_VGPIO_GPIO2, MUX_MODE_7)>;	/* P9_13 right INT1 */
 	};
+
+	/* force joystick: UART1 on P8_17 (RX) / P8_18 (TX), mode 14 */
+	uart1_default: uart1_default {
+		pinmux = <K3_PINMUX(0x00c, PIN_INPUT, MUX_MODE_14)>,	/* P8_17 UART1_RXD (JOY_RX) */
+			 <K3_PINMUX(0x010, PIN_OUTPUT, MUX_MODE_14)>;	/* P8_18 UART1_TXD (JOY_TX) */
+	};
+
+	/* joystick grip enable P8_26 (GPIO0_51 pad, on GPIO2), input; the cape pulls it down (released) */
+	joy_enable_default: joy_enable_default {
+		pinmux = <K3_PINMUX(0x0d0, PIN_INPUT | AI64_VGPIO_GPIO2, MUX_MODE_7)>;	/* P8_26 JOY_ENABLE */
+	};
 };
