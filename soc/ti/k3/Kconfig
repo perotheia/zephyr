@@ -26,6 +26,20 @@ config SOC_FAMILY_TI_K3_BOOT_SPRINGBOARD
 	  by default then this option enables a boot springboard in ATCM to set
 	  executable permissions before jumping to the code area in DRAM
 
+config SOC_TI_K3_R5F_ERRATUM_I2099
+	bool "Workaround for advisory i2099: R5FSS deadlock with write-allocate memory"
+	default y
+	depends on SOC_SERIES_J721E_R5
+	select SOC_RESET_HOOK if !SOC_FAMILY_TI_K3_BOOT_SPRINGBOARD
+	help
+	  TI SPRZ455, i2099, all silicon revisions: after stores to write-back
+	  write-allocate memory the core may hang at a DSB or DMB, or at a load
+	  in a tight loop of loads and stores. It then takes no interrupt any
+	  more, and only a reset helps.
+
+	  This disables the linefill optimisation (ACTLR bit 13, DLFO), as TI
+	  orders, before the caches and the MPU are enabled.
+
 config SOC_TI_K3_R5F_EARLY_MPU
 	bool "TI's reference R5F MPU table at early boot"
 	default y

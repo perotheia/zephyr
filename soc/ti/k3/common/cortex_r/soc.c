@@ -11,7 +11,9 @@
 #include "ctrl_partitions.h"
 #include <zephyr/cache.h>
 #include <zephyr/devicetree.h>
+#include <zephyr/init.h>
 #include <zephyr/sys/barrier.h>
+#include <zephyr/sys/printk.h>
 #include <zephyr/sys/util.h>
 
 unsigned int z_soc_irq_get_active(void)
@@ -141,3 +143,38 @@ void soc_early_init_hook(void)
 
 	k3_unlock_all_ctrl_partitions();
 }
+
+#ifdef CONFIG_SOC_SERIES_J721E_R5
+/* TI SPRZ455 i2099, see CONFIG_SOC_TI_K3_R5F_ERRATUM_I2099 */
+#define ACTLR_DLFO BIT(13)
+
+bool soc_ti_k3_r5f_i2099_on(void)
+{
+	uint32_t actlr;
+
+	__asm__ volatile("mrc p15, 0, %0, c1, c0, 1" : "=r"(actlr));
+	return (actlr & ACTLR_DLFO) != 0U;
+}
+
+#ifdef CONFIG_SOC_TI_K3_R5F_ERRATUM_I2099
+#ifndef CONFIG_SOC_FAMILY_TI_K3_BOOT_SPRINGBOARD
+/* the springboard does it otherwise, earlier still (boot.S) */
+void soc_reset_hook(void)
+{
+	uint32_t actlr;
+
+	__asm__ volatile("mrc p15, 0, %0, c1, c0, 1" : "=r"(actlr));
+	barrier_dsync_fence_full();
+	__asm__ volatile("mcr p15, 0, %0, c1, c0, 1" ::"r"(actlr | ACTLR_DLFO));
+	barrier_isync_fence_full();
+}
+#endif
+
+static int i2099_check(void)
+{
+	printk("soc: i2099 workaround %s\n", soc_ti_k3_r5f_i2099_on() ? "on" : "NOT ON");
+	return 0;
+}
+SYS_INIT(i2099_check, APPLICATION, 0);
+#endif
+#endif /* CONFIG_SOC_SERIES_J721E_R5 */

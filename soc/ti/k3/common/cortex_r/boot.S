@@ -24,6 +24,19 @@ _ASM_FILE_PROLOGUE
 GTEXT(__boot_spring)
 SECTION_SUBSEC_FUNC(boot_section,_start,__boot_spring)
 
+#ifdef CONFIG_SOC_TI_K3_R5F_ERRATUM_I2099
+    /*
+     * TI SPRZ455 i2099: the R5FSS can deadlock on write-allocate memory.
+     * Disable the linefill optimisation (ACTLR.DLFO) before the MPU and the
+     * caches are enabled.
+     */
+    mrc p15, 0, r0, c1, c0, 1 // Read ACTLR
+    orr r0, #(1 << 13) // DLFO
+    dsb
+    mcr p15, 0, r0, c1, c0, 1 // Write ACTLR
+    isb
+#endif
+
     mov r0, #0 // MPU region 0
     mcr p15, 0, r0, c6, c2, 0
 
