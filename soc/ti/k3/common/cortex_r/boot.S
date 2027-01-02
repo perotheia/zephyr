@@ -31,7 +31,11 @@ SECTION_SUBSEC_FUNC(boot_section,_start,__boot_spring)
      * caches are enabled.
      */
     mrc p15, 0, r0, c1, c0, 1 // Read ACTLR
+#ifdef CONFIG_SOC_TI_K3_R5F_ERRATUM_I2099_TEST_OFF
+    bic r0, #(1 << 13) // a counter-test, never for use
+#else
     orr r0, #(1 << 13) // DLFO
+#endif
     dsb
     mcr p15, 0, r0, c1, c0, 1 // Write ACTLR
     isb

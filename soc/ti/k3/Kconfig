@@ -40,6 +40,13 @@ config SOC_TI_K3_R5F_ERRATUM_I2099
 	  This disables the linefill optimisation (ACTLR bit 13, DLFO), as TI
 	  orders, before the caches and the MPU are enabled.
 
+config SOC_TI_K3_R5F_ERRATUM_I2099_TEST_OFF
+	bool "For a counter-test only: start with the i2099 workaround off"
+	depends on SOC_TI_K3_R5F_ERRATUM_I2099 && SOC_FAMILY_TI_K3_BOOT_SPRINGBOARD
+	help
+	  The same image but for one instruction: ACTLR.DLFO is cleared instead
+	  of set. It shows whether the workaround is what keeps the core alive.
+
 config SOC_TI_K3_R5F_EARLY_MPU
 	bool "TI's reference R5F MPU table at early boot"
 	default y
